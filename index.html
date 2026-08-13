@@ -133,7 +133,7 @@
 </div>
 
 <button class="voiceBtn" id="voiceBtn" aria-label="Abrir Assistente Virtual CECOP"><span class="pulse"></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="8" y="3" width="8" height="12" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-<div class="modal" id="voiceModal"><div class="voicePanel"><div class="voiceHead"><div><h3>Assistente Virtual CECOP</h3><p>Powered by Claude API · Web Speech API · ElevenLabs opcional</p></div><button class="iconBtn" id="closeVoice">✕</button></div><div class="quickQ" id="quickQ"></div><div class="chat" id="chat"></div><div class="composer"><button class="micBtn" id="micBtn" title="Falar">🎙</button><input id="voiceInput" placeholder="Pergunte sobre o Dossiê Institucional…"/><button class="sendBtn" id="sendBtn">Enviar</button></div><div class="voiceStatus" id="voiceStatus">Pronto. O reconhecimento de voz depende de suporte do navegador.</div></div></div>
+<div class="modal" id="voiceModal"><div class="voicePanel"><div class="voiceHead"><div><h3>Assistente Virtual CECOP</h3><p>GPT via OpenAI API · reconhecimento de voz no navegador ou Whisper · voz OpenAI ou ElevenLabs</p></div><button class="iconBtn" id="closeVoice">✕</button></div><div class="quickQ" id="quickQ"></div><div class="chat" id="chat"></div><div class="composer"><button class="micBtn" id="micBtn" title="Falar">🎙</button><input id="voiceInput" placeholder="Pergunte sobre o Dossiê Institucional…"/><button class="sendBtn" id="sendBtn">Enviar</button></div><div class="voiceStatus" id="voiceStatus">Pronto. O reconhecimento de voz depende de suporte do navegador.</div></div></div>
 
 <script>
 const DATA = {
@@ -227,11 +227,45 @@ function initGovernance(){ $('#governGrid').innerHTML=DATA.governance.map(([a,ye
 const quickQuestions=["Quantas estações o CECOP monitora?","O CECOP consegue operar válvulas remotamente?","Quais são os ganhos estratégicos da centralização?"];
 function initVoice(){
   $('#quickQ').innerHTML=quickQuestions.map(q=>`<button>${q}</button>`).join('');$('#voiceBtn').onclick=()=>$('#voiceModal').classList.add('open');$('#closeVoice').onclick=()=>$('#voiceModal').classList.remove('open');$('#voiceModal').onclick=e=>{if(e.target.id==='voiceModal')$('#voiceModal').classList.remove('open')};$('#quickQ').onclick=e=>{if(e.target.tagName==='BUTTON'){ $('#voiceInput').value=e.target.textContent; sendMessage(); }};$('#sendBtn').onclick=sendMessage;$('#voiceInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const rec=new SR();rec.lang='pt-BR';rec.interimResults=false;rec.onstart=()=>$('#voiceStatus').textContent='Ouvindo…';rec.onresult=e=>{$('#voiceInput').value=e.results[0][0].transcript;$('#voiceStatus').textContent='Voz reconhecida. Enviando…';sendMessage()};rec.onerror=e=>$('#voiceStatus').textContent='Falha no reconhecimento: '+e.error;rec.onend=()=>{if($('#voiceStatus').textContent==='Ouvindo…')$('#voiceStatus').textContent='Pronto.'};$('#micBtn').onclick=()=>rec.start()}else{$('#micBtn').disabled=true;$('#voiceStatus').textContent='SpeechRecognition não disponível neste navegador. Use texto ou configure STT no backend.'}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    const rec=new SR();rec.lang='pt-BR';rec.interimResults=false;
+    rec.onstart=()=>$('#voiceStatus').textContent='Ouvindo…';
+    rec.onresult=e=>{$('#voiceInput').value=e.results[0][0].transcript;$('#voiceStatus').textContent='Voz reconhecida. Enviando…';sendMessage()};
+    rec.onerror=e=>$('#voiceStatus').textContent='Falha no reconhecimento: '+e.error;
+    rec.onend=()=>{if($('#voiceStatus').textContent==='Ouvindo…')$('#voiceStatus').textContent='Pronto.'};
+    $('#micBtn').onclick=()=>rec.start();
+  } else {
+    // Safari/iOS e afins: grava o áudio e transcreve no backend com a API da OpenAI.
+    let gravador=null,pedacos=[];
+    $('#micBtn').onclick=async()=>{
+      if(gravador&&gravador.state==='recording'){gravador.stop();return}
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const tipo=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'audio/mp4';
+        gravador=new MediaRecorder(stream,{mimeType:tipo});pedacos=[];
+        gravador.ondataavailable=e=>{if(e.data.size)pedacos.push(e.data)};
+        gravador.onstart=()=>{$('#micBtn').textContent='⏹';$('#voiceStatus').textContent='Gravando… toque de novo para enviar.'};
+        gravador.onstop=async()=>{
+          stream.getTracks().forEach(t=>t.stop());
+          $('#micBtn').textContent='🎙';$('#voiceStatus').textContent='Transcrevendo…';
+          try{
+            const r=await fetch('/api/stt',{method:'POST',headers:{'Content-Type':tipo},body:new Blob(pedacos,{type:tipo})});
+            if(!r.ok)throw new Error(await r.text());
+            const j=await r.json();
+            if(!j.text){$('#voiceStatus').textContent='Não entendi o áudio. Tente falar mais perto do microfone.';return}
+            $('#voiceInput').value=j.text;sendMessage();
+          }catch(err){$('#voiceStatus').textContent='Transcrição indisponível. Use o campo de texto.'}
+        };
+        gravador.start();
+      }catch(err){$('#voiceStatus').textContent='Microfone bloqueado. Libere a permissão nas configurações do navegador.'}
+    };
+    $('#voiceStatus').textContent='Este navegador não reconhece voz localmente; o áudio será transcrito no servidor.';
+  }
 }
 function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('#chat').appendChild(d);$('#chat').scrollTop=$('#chat').scrollHeight}
-async function sendMessage(){const input=$('#voiceInput'),q=input.value.trim();if(!q)return;addMsg(q,'user');input.value='';$('#voiceStatus').textContent='Consultando Claude…';try{const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});if(!r.ok)throw new Error(await r.text());const j=await r.json();addMsg(j.answer,'bot');$('#voiceStatus').textContent='Resposta recebida.';await speakAnswer(j.answer)}catch(err){const fallback=localAnswer(q);addMsg(fallback,'bot');$('#voiceStatus').textContent='Backend Claude indisponível; resposta local do dossiê utilizada.';speechSynthesisFallback(fallback)}}
-function localAnswer(q){const s=q.toLowerCase();if(s.includes('quantas')&&s.includes('esta'))return 'O CECOP monitora 10 estações de bombeamento. A EB Pecém está em implantação e não integra esse total nesta revisão.';if(s.includes('válvula')||s.includes('valvula'))return 'Sim. O CECOP opera remotamente válvulas habilitadas, incluindo posicionamento percentual, abertura e fechamento. O comando depende de o ativo estar em modo remoto.';if(s.includes('ganho')||s.includes('estratég'))return 'Os ganhos incluem consciência situacional única, suporte à decisão baseada em evidências, resposta institucional mais rápida, contribuição para eficiência energética, base de dados para modelos futuros e fortalecimento da imagem institucional.';return 'Minha base local está restrita ao Dossiê Institucional. Consulte os módulos do dashboard ou ative o backend Claude para perguntas abertas.'}
+async function sendMessage(){const input=$('#voiceInput'),q=input.value.trim();if(!q)return;addMsg(q,'user');input.value='';$('#voiceStatus').textContent='Consultando o GPT…';try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});if(!r.ok)throw new Error(await r.text());const j=await r.json();addMsg(j.answer,'bot');$('#voiceStatus').textContent='Resposta recebida.';await speakAnswer(j.answer)}catch(err){const fallback=localAnswer(q);addMsg(fallback,'bot');$('#voiceStatus').textContent='Backend GPT indisponível; resposta local do dossiê utilizada.';speechSynthesisFallback(fallback)}}
+function localAnswer(q){const s=q.toLowerCase();if(s.includes('quantas')&&s.includes('esta'))return 'O CECOP monitora 10 estações de bombeamento. A EB Pecém está em implantação e não integra esse total nesta revisão.';if(s.includes('válvula')||s.includes('valvula'))return 'Sim. O CECOP opera remotamente válvulas habilitadas, incluindo posicionamento percentual, abertura e fechamento. O comando depende de o ativo estar em modo remoto.';if(s.includes('ganho')||s.includes('estratég'))return 'Os ganhos incluem consciência situacional única, suporte à decisão baseada em evidências, resposta institucional mais rápida, contribuição para eficiência energética, base de dados para modelos futuros e fortalecimento da imagem institucional.';return 'Minha base local está restrita ao Dossiê Institucional. Consulte os módulos do dashboard ou ative o backend GPT para perguntas abertas.'}
 async function speakAnswer(text){try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});if(r.ok){const blob=await r.blob();new Audio(URL.createObjectURL(blob)).play();return}}catch(e){}speechSynthesisFallback(text)}
 function speechSynthesisFallback(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=1;window.speechSynthesis.speak(u)}
 
