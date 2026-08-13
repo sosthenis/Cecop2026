@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CECOP — Dossiê Institucional</title>
+  <meta name="description" content="Dashboard institucional interativo do CECOP/GEOPE/COGERH — Parte I do Documento Técnico-Operacional." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#03101d; --bg2:#061827; --panel:rgba(8,31,49,.80); --panel2:rgba(11,40,61,.72);
+      --cyan:#21d4fd; --cyan2:#1aa9ff; --emerald:#24e6a8; --amber:#ffbf47; --red:#ff6b6b;
+      --text:#f5fbff; --muted:#93a9ba; --line:rgba(107,211,255,.17);
+      --shadow:0 18px 50px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.06);
+      --shadow3d:0 10px 0 #07111a, 0 22px 45px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.14);
+      --radius:20px;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;background:
+      radial-gradient(circle at 8% 0%, rgba(20,125,170,.20), transparent 30%),
+      radial-gradient(circle at 95% 18%, rgba(36,230,168,.10), transparent 25%),
+      linear-gradient(160deg,var(--bg),#06131f 46%,#020b13);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 88%)}
+    button,select,input,textarea{font:inherit}
+    button{cursor:pointer}
+    .shell{max-width:1500px;margin:0 auto;padding:24px 26px 80px}
+    .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 18px;margin-bottom:22px;background:rgba(3,16,29,.78);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .brand{display:flex;align-items:center;gap:14px;min-width:0}.brandMark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#0e4669,#0c2031);border:1px solid rgba(33,212,253,.3);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 25px rgba(0,0,0,.25)}
+    .brandMark svg{width:26px}.titleWrap{min-width:0}.titleWrap h1{font-size:16px;margin:0;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.titleWrap p{margin:4px 0 0;color:var(--muted);font-size:11.5px}
+    .session{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}.dot{width:8px;height:8px;background:var(--emerald);border-radius:50%;box-shadow:0 0 14px rgba(36,230,168,.8)}
+    .nav{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}.navBtn,.tabBtn,.chipBtn{border:1px solid rgba(92,199,255,.16);color:#d9f5ff;background:linear-gradient(180deg,rgba(17,53,78,.9),rgba(7,31,48,.92));padding:11px 15px;border-radius:14px;box-shadow:0 5px 0 rgba(0,0,0,.48),0 12px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06);transition:.22s ease}
+    .navBtn:hover,.tabBtn:hover,.chipBtn:hover{transform:translateY(-2px);border-color:rgba(33,212,253,.55)}.navBtn:active,.tabBtn:active,.chipBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.48)}.navBtn.active,.tabBtn.active{border-color:rgba(33,212,253,.7);background:linear-gradient(180deg,rgba(12,90,127,.95),rgba(7,51,77,.96));box-shadow:0 0 0 1px rgba(33,212,253,.12),0 0 28px rgba(33,212,253,.10),0 5px 0 #03101a}
+    .view{display:none;animation:fadeUp .35s ease}.view.active{display:block}@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .hero{display:grid;grid-template-columns:1.5fr .9fr;gap:18px;margin-bottom:18px}.panel{background:linear-gradient(180deg,rgba(9,35,54,.88),rgba(4,23,37,.9));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+    .heroMain{padding:30px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}.heroMain:after{content:"";position:absolute;width:340px;height:340px;border:1px solid rgba(33,212,253,.15);border-radius:50%;right:-120px;top:-130px;box-shadow:0 0 80px rgba(33,212,253,.08),inset 0 0 80px rgba(33,212,253,.04)}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--cyan);text-transform:uppercase;font-weight:800;font-size:11px;letter-spacing:.14em}.hero h2{font-size:clamp(34px,5vw,62px);line-height:.98;letter-spacing:-.055em;margin:14px 0 14px;max-width:780px}.hero p{font-size:16px;color:#b5c9d8;max-width:760px;line-height:1.6;margin:0}.heroFoot{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.tag{padding:8px 11px;border-radius:999px;border:1px solid rgba(113,200,240,.18);background:rgba(12,44,66,.55);font-size:12px;color:#c8e7f4}
+    .hydro{padding:22px}.sectionLabel{color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.12em}.hydro h3{font-size:22px;margin:8px 0 18px}.selectWrap{position:relative}.selectWrap select{width:100%;appearance:none;background:#071b2b;color:white;border:1px solid rgba(33,212,253,.27);padding:14px 44px 14px 14px;border-radius:14px;outline:none}.selectWrap:after{content:"⌄";position:absolute;right:15px;top:10px;color:var(--cyan);font-size:21px;pointer-events:none}.hydroSummary{margin-top:16px;display:grid;gap:10px}.mini{padding:13px;border-radius:14px;background:rgba(9,36,55,.74);border:1px solid rgba(255,255,255,.045)}.mini b{display:block;font-size:13px}.mini span{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.45}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}.kpi{padding:20px;min-height:142px;position:relative;overflow:hidden;transition:.25s}.kpi:hover{transform:translateY(-4px);border-color:rgba(33,212,253,.35)}.kpi .num{font-size:31px;font-weight:800;letter-spacing:-.04em;margin-top:14px}.kpi .name{font-size:12px;color:var(--muted);margin-top:5px}.kpi .glow{position:absolute;width:100px;height:100px;border-radius:50%;right:-25px;bottom:-40px;filter:blur(15px);opacity:.12;background:var(--cyan)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pad{padding:22px}.cardTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.cardTitle h3{margin:0;font-size:17px}.muted{color:var(--muted)}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.tabBtn{padding:9px 12px;font-size:12px}.tabPane{display:none}.tabPane.active{display:block;animation:fadeUp .3s ease}.featureGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.feature{padding:15px;border:1px solid rgba(255,255,255,.055);background:rgba(6,27,43,.65);border-radius:15px}.feature strong{font-size:13px}.feature p{font-size:12px;line-height:1.48;color:var(--muted);margin:7px 0 0}
+    .filterRow{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-bottom:16px}.filterRow select{background:#071b2b;color:white;border:1px solid rgba(33,212,253,.2);padding:11px 12px;border-radius:12px}.matrixTable{width:100%;border-collapse:separate;border-spacing:0 8px}.matrixTable th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:0 10px}.matrixTable td{background:rgba(7,31,48,.78);padding:13px 10px;font-size:12px;line-height:1.45;border-top:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.04)}.matrixTable tr td:first-child{border-radius:12px 0 0 12px;border-left:1px solid rgba(255,255,255,.04)}.matrixTable tr td:last-child{border-radius:0 12px 12px 0;border-right:1px solid rgba(255,255,255,.04)}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.05em}.observe{background:rgba(33,169,255,.12);color:#72d6ff;border:1px solid rgba(33,169,255,.26)}.operate{background:rgba(36,230,168,.11);color:#71f0c5;border:1px solid rgba(36,230,168,.25)}.warn{background:rgba(255,191,71,.10);color:#ffd27a;border:1px solid rgba(255,191,71,.24)}.no{background:rgba(255,107,107,.10);color:#ff9b9b;border:1px solid rgba(255,107,107,.22)}
+    .layerFlow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}.layer{position:relative;padding:19px 16px;min-height:160px;border-radius:17px;background:linear-gradient(180deg,rgba(11,50,74,.85),rgba(5,26,41,.86));border:1px solid rgba(33,212,253,.16);box-shadow:0 7px 0 rgba(0,0,0,.42),0 16px 32px rgba(0,0,0,.25);transition:.22s}.layer:hover{transform:translateY(-4px);border-color:rgba(33,212,253,.45)}.layer .n{font-family:'JetBrains Mono';font-size:11px;color:var(--cyan)}.layer h4{margin:9px 0 8px}.layer p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}.layer:not(:last-child):after{content:"→";position:absolute;right:-19px;top:65px;color:var(--cyan);z-index:3;font-size:24px;text-shadow:0 0 14px rgba(33,212,253,.5)}
+    .sensorGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.sensor{padding:18px 10px;text-align:center;border-radius:16px;background:rgba(7,29,45,.78);border:1px solid rgba(255,255,255,.05);transition:.2s;min-height:120px}.sensor:hover,.sensor.active{transform:translateY(-4px);border-color:rgba(33,212,253,.42);box-shadow:0 0 28px rgba(33,212,253,.08)}.sensorIcon{font-size:25px}.sensor strong{display:block;font-size:12px;margin-top:9px}.sensor small{display:block;color:var(--muted);margin-top:6px;line-height:1.4}
+    .governGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.rule{padding:14px;border-radius:14px;background:rgba(8,31,49,.7);border:1px solid rgba(255,255,255,.05)}.rule h4{margin:0 0 9px;font-size:13px}.rule ul{padding-left:17px;margin:0;color:var(--muted);font-size:12px;line-height:1.55}.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.limitCard{padding:17px;border-radius:16px;border:1px solid rgba(255,191,71,.18);background:rgba(82,57,13,.15)}.limitCard h4{margin:0 0 7px;color:#ffcf6a}.limitCard p{font-size:12px;color:#d9c8a4;line-height:1.48;margin:0}.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.timeCard{padding:19px;border-radius:18px;background:linear-gradient(180deg,rgba(13,50,71,.86),rgba(5,24,37,.88));border:1px solid rgba(33,212,253,.13);box-shadow:0 8px 0 rgba(0,0,0,.44),0 18px 30px rgba(0,0,0,.25)}.timeCard h4{margin:0 0 10px}.timeCard ul{padding-left:18px;color:var(--muted);font-size:12px;line-height:1.58;margin:0}
+    .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.benefit{padding:15px;border-radius:15px;background:rgba(7,30,47,.72);border:1px solid rgba(255,255,255,.05)}.benefit b{display:block;font-size:12px}.benefit span{display:block;color:var(--muted);font-size:11.5px;line-height:1.48;margin-top:6px}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:13px;border-radius:13px;background:rgba(7,30,47,.72);border:1px solid rgba(255,255,255,.05)}.metric b{font-size:11.5px}.metric span{display:block;color:var(--muted);font-size:10.8px;margin-top:5px;line-height:1.4}
+    .voiceBtn{position:fixed;right:26px;bottom:24px;width:64px;height:64px;border-radius:22px;border:1px solid rgba(33,212,253,.45);background:linear-gradient(145deg,#0d5a7c,#06324b);box-shadow:0 9px 0 #02111b,0 18px 42px rgba(0,0,0,.46),0 0 35px rgba(33,212,253,.2),inset 0 1px 0 rgba(255,255,255,.16);z-index:80;color:white;display:grid;place-items:center;transition:.2s}.voiceBtn:hover{transform:translateY(-3px)}.voiceBtn:active{transform:translateY(5px);box-shadow:0 4px 0 #02111b,0 10px 20px rgba(0,0,0,.4)}.pulse{position:absolute;inset:-8px;border-radius:27px;border:1px solid rgba(33,212,253,.36);animation:pulse 2s infinite}@keyframes pulse{0%{transform:scale(.9);opacity:.8}70%{transform:scale(1.15);opacity:0}100%{opacity:0}}
+    .modal{position:fixed;inset:0;background:rgba(0,6,12,.65);display:none;align-items:flex-end;justify-content:flex-end;z-index:100;padding:24px;backdrop-filter:blur(9px)}.modal.open{display:flex}.voicePanel{width:min(440px,100%);max-height:85vh;overflow:auto;padding:20px;border-radius:22px;background:linear-gradient(180deg,#0b2538,#061620);border:1px solid rgba(33,212,253,.25);box-shadow:0 28px 80px rgba(0,0,0,.55)}.voiceHead{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.voiceHead h3{margin:0;font-size:17px}.voiceHead p{margin:5px 0 0;color:var(--muted);font-size:11px}.iconBtn{background:transparent;color:#dcecf5;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 9px}.quickQ{display:grid;gap:8px;margin:15px 0}.quickQ button{text-align:left;border-radius:12px;padding:10px 11px;border:1px solid rgba(255,255,255,.06);background:rgba(6,28,44,.75);color:#cfeaf8;font-size:11.5px}.chat{display:grid;gap:10px;max-height:280px;overflow:auto;margin:12px 0}.msg{padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.45;max-width:90%}.msg.user{margin-left:auto;background:#0a5473}.msg.bot{background:#0d2a3d;border:1px solid rgba(255,255,255,.05)}.composer{display:flex;gap:8px}.composer input{flex:1;background:#061926;color:white;border:1px solid rgba(33,212,253,.18);border-radius:12px;padding:11px 12px;outline:none}.sendBtn,.micBtn{border:1px solid rgba(33,212,253,.2);background:#0b4260;color:#fff;border-radius:12px;padding:0 13px}.voiceStatus{margin-top:10px;font-size:10.5px;color:var(--muted)}
+    .footer{margin-top:28px;padding:14px 2px;color:#6f8798;font-size:10.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:1050px){.hero,.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.layerFlow{grid-template-columns:repeat(2,1fr)}.layer:nth-child(2):after{display:none}.sensorGrid{grid-template-columns:repeat(3,1fr)}.benefits,.metrics{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:680px){.shell{padding:14px 14px 90px}.topbar{position:relative}.session{display:none}.kpis,.grid3,.limits,.timeline,.governGrid,.featureGrid{grid-template-columns:1fr}.filterRow{grid-template-columns:1fr}.layerFlow{grid-template-columns:1fr}.layer:after{display:none!important}.sensorGrid{grid-template-columns:repeat(2,1fr)}.benefits,.metrics{grid-template-columns:1fr}.matrixTable{display:block;overflow-x:auto}.heroMain{padding:22px}.hero h2{font-size:40px}.nav{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.navBtn{white-space:nowrap}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brandMark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 7C22 21 14 30 14 40a18 18 0 0 0 36 0C50 30 42 21 32 7Z" stroke="#21d4fd" stroke-width="4"/><path d="M23 42c4 5 13 7 19 1" stroke="#24e6a8" stroke-width="4" stroke-linecap="round"/></svg></div><div class="titleWrap"><h1>CECOP — Centro de Controle de Operações (GEOPE/COGERH)</h1><p>Dossiê Institucional · Parte I · Revisão 01 · Agosto/2026</p></div></div>
+    <div class="session"><span class="dot"></span><span>Sessão institucional ativa</span></div>
+  </header>
+
+  <nav class="nav" aria-label="Navegação principal">
+    <button class="navBtn active" data-view="overview">Visão Geral</button>
+    <button class="navBtn" data-view="institutional">01 · Institucional</button>
+    <button class="navBtn" data-view="matrix">02 · Ativos & Capacidades</button>
+    <button class="navBtn" data-view="architecture">03 · Arquitetura & Sensoriamento</button>
+    <button class="navBtn" data-view="governance">04 · Governança & Evolução</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="overview">
+      <div class="hero">
+        <article class="panel heroMain">
+          <div><span class="eyebrow"><span class="dot"></span> Supervisão centralizada + operação remota</span><h2>Uma visão única do sistema hídrico.</h2><p>O CECOP centraliza telemetria, comando remoto, histórico operacional e videomonitoramento para reduzir o intervalo entre anomalia, diagnóstico, decisão e acionamento das equipes.</p></div>
+          <div class="heroFoot"><span class="tag">SCSC · Elipse E3</span><span class="tag">Video Wall + CFTV</span><span class="tag">Operação contínua</span><span class="tag">Rastreabilidade</span></div>
+        </article>
+        <aside class="panel hydro">
+          <div class="sectionLabel">Navegador do Mapa Hídrico</div><h3>Selecionar sistema</h3>
+          <div class="selectWrap"><select id="hydroSelect"></select></div>
+          <div class="hydroSummary" id="hydroSummary"></div>
+        </aside>
+      </div>
+      <div class="kpis">
+        <article class="panel kpi"><div class="sectionLabel">Estações monitoradas</div><div class="num">10</div><div class="name">Estações de bombeamento efetivamente monitoradas</div><span class="glow"></span></article>
+        <article class="panel kpi"><div class="sectionLabel">Plataforma</div><div class="num">SCSC</div><div class="name">Elipse E3 · arquitetura cliente-servidor</div><span class="glow"></span></article>
+        <article class="panel kpi"><div class="sectionLabel">Início de operação</div><div class="num">2026.1</div><div class="name">Primeiro semestre de 2026</div><span class="glow"></span></article>
+        <article class="panel kpi"><div class="sectionLabel">Modo de atuação</div><div class="num" style="font-size:25px">OBSERVA & OPERA</div><div class="name">Comando remoto nos ativos habilitados</div><span class="glow"></span></article>
+      </div>
+      <div class="grid2">
+        <article class="panel pad"><div class="cardTitle"><h3>Ganhos operacionais</h3><span class="badge operate">Qualitativos</span></div><div class="benefits" id="operationalBenefits"></div></article>
+        <article class="panel pad"><div class="cardTitle"><h3>Indicadores em construção</h3><span class="badge warn">Linha de base</span></div><div class="metrics" id="metricsGrid"></div></article>
+      </div>
+    </section>
+
+    <section class="view" id="institutional">
+      <article class="panel pad">
+        <div class="cardTitle"><div><div class="sectionLabel">Módulo 01</div><h3>Ficha Técnica & Apresentação Institucional</h3></div></div>
+        <div class="tabs" data-tabs="institutionalTabs"><button class="tabBtn active" data-tab="identity">Identificação Sintética</button><button class="tabBtn" data-tab="what">O CECOP</button><button class="tabBtn" data-tab="why">Por que Importa?</button></div>
+        <div class="tabPane active" data-pane="identity"><div class="featureGrid" id="identityGrid"></div></div>
+        <div class="tabPane" data-pane="what"><div class="featureGrid" id="whatGrid"></div></div>
+        <div class="tabPane" data-pane="why"><div class="featureGrid" id="whyGrid"></div></div>
+      </article>
+    </section>
+
+    <section class="view" id="matrix">
+      <article class="panel pad">
+        <div class="cardTitle"><div><div class="sectionLabel">Módulo 02 · Core do dashboard</div><h3>Matriz de Ativos e Capacidades</h3></div><div><span class="badge observe">Observa</span> <span class="badge operate">Opera</span></div></div>
+        <div class="filterRow"><select id="systemFilter"></select><select id="utrFilter"></select><button class="chipBtn" id="clearFilter">Mostrar todos</button></div>
+        <div style="overflow:auto"><table class="matrixTable"><thead><tr><th>Sistema</th><th>UTR / Tela</th><th>Estrutura</th><th>Observa</th><th>Opera</th></tr></thead><tbody id="matrixBody"></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="view" id="architecture">
+      <article class="panel pad" style="margin-bottom:18px"><div class="cardTitle"><div><div class="sectionLabel">Módulo 03</div><h3>Arquitetura Técnica · 4 camadas funcionais</h3></div></div><div class="layerFlow" id="layerFlow"></div></article>
+      <article class="panel pad"><div class="cardTitle"><div><div class="sectionLabel">Sensoriamento de campo</div><h3>Variáveis críticas acompanhadas</h3></div></div><div class="sensorGrid" id="sensorGrid"></div><div class="mini" id="sensorDetail" style="margin-top:14px"><b>Selecione um sensor</b><span>A tecnologia e sua função aparecerão aqui.</span></div></article>
+    </section>
+
+    <section class="view" id="governance">
+      <article class="panel pad">
+        <div class="cardTitle"><div><div class="sectionLabel">Módulo 04</div><h3>Governança, Limitações e Evolução Futura</h3></div></div>
+        <div class="tabs" data-tabs="govTabs"><button class="tabBtn active" data-tab="limits">Limites de Atuação</button><button class="tabBtn" data-tab="current">Limitações Atuais</button><button class="tabBtn" data-tab="future">Evolução Planejada</button><button class="tabBtn" data-tab="strategic">Ganhos Estratégicos</button></div>
+        <div class="tabPane active" data-pane="limits"><div class="governGrid" id="governGrid"></div></div>
+        <div class="tabPane" data-pane="current"><div class="limits" id="limitationsGrid"></div></div>
+        <div class="tabPane" data-pane="future"><div class="timeline" id="timeline"></div></div>
+        <div class="tabPane" data-pane="strategic"><div class="benefits" id="strategicBenefits"></div></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer"><span>CECOP · GEOPE / COGERH · Documento Técnico-Operacional · Parte I</span><span>Documento institucional · Dados do Dossiê Institucional · Revisão 01</span></footer>
+</div>
+
+<button class="voiceBtn" id="voiceBtn" aria-label="Abrir Assistente Virtual CECOP"><span class="pulse"></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="8" y="3" width="8" height="12" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+<div class="modal" id="voiceModal"><div class="voicePanel"><div class="voiceHead"><div><h3>Assistente Virtual CECOP</h3><p>Powered by Claude API · Web Speech API · ElevenLabs opcional</p></div><button class="iconBtn" id="closeVoice">✕</button></div><div class="quickQ" id="quickQ"></div><div class="chat" id="chat"></div><div class="composer"><button class="micBtn" id="micBtn" title="Falar">🎙</button><input id="voiceInput" placeholder="Pergunte sobre o Dossiê Institucional…"/><button class="sendBtn" id="sendBtn">Enviar</button></div><div class="voiceStatus" id="voiceStatus">Pronto. O reconhecimento de voz depende de suporte do navegador.</div></div></div>
+
+<script>
+const DATA = {
+  systems:{
+    "Sítios Novos":{summary:"EB Catuana + válvulas/medições; EB Pecém em implantação.", stations:["EB Catuana"], utrs:["UTR-01 EB Catuana","UTR-02 TermoCeará","UTR-03 Endesa","UTR-04 Sítios Novos","UTR-05 EB Pecém"]},
+    "Pacajus":{summary:"DI Pacajus, EB Ererê, EB JBS, RAP Vicunha e RAP JBS.", stations:["EB DI Pacajus","EB Ererê","EB JBS"],utrs:["UTR-01 DI Pacajus","UTR-02 EB Ererê","UTR-03 RAP Vicunha","UTR-04 EB JBS","UTR-05 RAP JBS"]},
+    "Gavião":{summary:"EB Gavião, DI Maracanaú, Urucará, comportas, válvula de fundo e ETA.",stations:["EB Gavião","EB DI Maracanaú","EB Urucará"],utrs:["UTR-01/05 EB Gavião/Acarape","UTR-02 Comportas Riachão/Gavião","UTR-03/06 Válvula de fundo/ETA","UTR-04 EB DI Maracanaú","EB Urucará"]},
+    "Catu":{summary:"Captação/RAP e Booster/STAND, com programação de horários automáticos.",stations:["EB Catu"],utrs:["UTR-01/03 Captação e RAP","UTR-02/04 Booster e STAND"]},
+    "Canal do Trabalhador Reverso":{summary:"EB Umburanas e EB Piranji, com comando remoto e funções de alarme/reset.",stations:["EB Umburanas","EB Piranji"],utrs:["EB Umburanas","EB Piranji"]}
+  },
+  identity:[
+    ["Denominação","Centro de Controle de Operações (CECOP)"],["Vinculação","Gerência de Operações (GEOPE) — COGERH"],["Natureza","Supervisão centralizada, monitoramento em tempo real e operação remota de infraestruturas hídricas."],["Localização","Sede da COGERH — Fortaleza / CE"],["Regime","Operação contínua, em plantão escalonado"],["Plataforma","SCSC — Elipse E3 (E3 Server + E3 Viewer)"],["Interface principal","Video Wall: supervisão SCADA + monitoramento visual CFTV"],["Comunicação","Modbus RTU/TCP e DNP3 sobre rádio, fibra óptica e GPRS"],["Normas de referência","ISA 18.2 e ISO 11064"],["Integração de vazões","E3 GEMED / parque de macromedição da COGERH"]
+  ],
+  what:[
+    ["Supervisão","Aquisição contínua de nível, pressão, vazão, temperatura, vibração e grandezas elétricas."],["Controle","Comandos de bombas, válvulas, comportas, setpoints, resets e horários quando o ativo está em modo remoto."],["Video Wall","Consciência situacional simultânea sobre ativos geograficamente dispersos."],["CFTV","Confirmação visual do estado do local e suporte ao acompanhamento de intervenções."],["Historiador","Séries temporais, tendências, eventos e exportação de dados."],["Rastreabilidade","Ações associadas ao usuário autenticado e registro auditável de eventos."]
+  ],
+  why:[
+    ["Tempo de resposta","A anomalia é conhecida quando ocorre, reduzindo o intervalo até a decisão."],["Diagnóstico prévio","A manutenção pode ser acionada já com equipamento, variável em desvio e contexto temporal."],["Menos verificações presenciais","Consultas remotas e rondas CFTV substituem deslocamentos exclusivamente de verificação."],["Visão sistêmica","Setpoints e programação podem ser tratados a partir de um ponto central com visão do conjunto."],["Segurança hídrica","Maior capacidade institucional de resposta a eventos críticos."],["Prestação de contas","Registros auditáveis apoiam análise de causa e atendimento a órgãos de controle."]
+  ],
+  operationalBenefits:[
+    ["Resposta mais rápida","Conhecimento da anomalia no momento da ocorrência."],["Acionamento da manutenção","Mobilização com diagnóstico prévio, e não apenas aviso de parada."],["Deslocamentos evitados","Verificações de estado podem ser resolvidas por consulta remota e CFTV."],["Operação otimizada","Ajuste de setpoints e programação de horários a partir de um ponto único."],["Disponibilidade dos ativos","Tendências de temperatura e vibração apoiam antecipação de falhas incipientes."],["Rastreabilidade","Eventos operacionais com marcação temporal e registro auditável."]
+  ],
+  strategicBenefits:[
+    ["Consciência situacional única","Operação, manutenção, engenharia e gestão discutem o sistema a partir da mesma informação."],["Decisão baseada em evidência","Dados instantâneos e séries históricas consolidadas."],["Resposta institucional","Fortalecimento da capacidade em eventos críticos de segurança hídrica."],["Eficiência energética","Contribuição potencial para otimização de sistemas de bombeamento."],["Base para modelos futuros","Dados consistentes para modelos preditivos e prescritivos."],["Imagem institucional","Sala de controle operante reforça a maturidade da supervisão centralizada."]
+  ],
+  metrics:[
+    ["Tempo de detecção","Ocorrência do desvio → registro do alarme"],["Tempo de reconhecimento","Alarme → reconhecimento pelo operador"],["Tempo de acionamento","Reconhecimento → acionamento formal da manutenção"],["Disponibilidade por estação","Percentual de tempo apta à operação"],["Alarmes por turno/estação","Volume e distribuição para racionalização"],["Qualidade de comunicação","Ocorrência e duração de falhas de driver por enlace"],["Deslocamentos evitados","Verificações resolvidas remotamente sem ida a campo"]
+  ],
+  matrix:[
+    ["Sítios Novos","UTR-01 EB Catuana","Bombas, RAPs, medidores, gerador","Pressão; nível dos RAPs; vazão e totalizado; status, temperatura e vibração das bombas; tensão, corrente, horímetro e partidas do gerador","Acionamento de bombas em remoto; reset de falha; bombas 05/06 pelo diagrama elétrico; habilitação de conversor/inversor"],
+    ["Sítios Novos","UTR-02 TermoCeará","Válvula, medição","Pressão; vazão e totalizado","Posicionamento percentual de válvula"],
+    ["Sítios Novos","UTR-03 Endesa","Válvula, medição","Nível; pressão; vazão e totalizado","Posicionamento percentual de válvula"],
+    ["Sítios Novos","UTR-04 Sítios Novos","Válvula","Pressão","Posicionamento de válvula, direto ou por vínculo entre nível e abertura"],
+    ["Sítios Novos","UTR-05 EB Pecém","Em implantação","Tela em desenvolvimento","—"],
+    ["Pacajus","UTR-01 DI Pacajus","RAP, REL, válvula, 2 bombas","Nível RAP/REL; status, temperatura e vibração; Multi-Grandeza; totalizador; eficiência energética","Bombas em remoto; posicionamento de válvula; ajuste de setpoints"],
+    ["Pacajus","UTR-02 EB Ererê","2 bombas","Status, temperatura e vibração; alarmes de nível máximo/mínimo; Multi-Grandeza","Bombas em remoto; ajuste de setpoints"],
+    ["Pacajus","UTR-03 RAP Vicunha","RAP, válvula","Nível; Multi-Grandeza","Abertura/fechamento de válvula; ajuste de setpoints"],
+    ["Pacajus","UTR-04 EB JBS","2 bombas","Status, temperatura e vibração; Multi-Grandeza","Bombas em remoto; ajuste de setpoints"],
+    ["Pacajus","UTR-05 RAP JBS","RAP","Nível; Multi-Grandeza","Ajuste de setpoints"],
+    ["Gavião","UTR-01/05 EB Gavião/Acarape","5 bombas, 3 válvulas","Status, temperatura e vibração; Multi-Grandeza; variáveis da inserção","Bombas em remoto; abertura/fechamento das válvulas; ajuste de setpoints"],
+    ["Gavião","UTR-02 Comportas Riachão/Gavião","Comportas","Posição e torque das comportas","Definição de posição e de torque das comportas"],
+    ["Gavião","UTR-03/06 Válvula de fundo/ETA","Válvula de fundo / ETA","Vazão; totalizado; velocidade","Abertura e fechamento da válvula de fundo"],
+    ["Gavião","UTR-04 EB DI Maracanaú","2 bombas, 2 válvulas, RAP, REL","Nível RAP/REL; status, temperatura e vibração; Multi-Grandeza","Bombas em remoto; abertura/fechamento de válvulas; ajuste de setpoints"],
+    ["Gavião","EB Urucará","3 bombas, RAP","Nível; status, temperatura e vibração; Multi-Grandeza","Bombas em remoto; ajuste de setpoints"],
+    ["Catu","UTR-01/03 Captação e RAP","3 bombas, RAP","Nível; status, temperatura e vibração; Multi-Grandeza; pressão, vazão e totalizado","Bombas em remoto; reset de bomba em falha; ajuste de setpoints"],
+    ["Catu","UTR-02/04 Booster e STAND","2 bombas","Status, temperatura e vibração; Multi-Grandeza","Bombas em remoto; reset de falha; ajuste de setpoints; programação de horários automáticos"],
+    ["Canal do Trabalhador Reverso","EB Umburanas","1 bomba","Status da bomba; alarmes de sensores; tensões e correntes","Bomba em remoto; alarme sonoro local; reset de alarmes; ajuste de setpoints"],
+    ["Canal do Trabalhador Reverso","EB Piranji","1 bomba, inversor","Status; alarmes; Multi-Grandeza; estado, RPM, frequência e último erro do inversor","Bomba em remoto; alarme sonoro; reset de alarmes e inversor; ajuste de setpoints"],
+    ["Sede","Unifilar, Gerador, Fotovoltaico","Gerador, inversores FV","Mapa de alimentação; variáveis do gerador; variáveis operacionais, elétricas e mecânicas dos inversores","Não há comando de campo — monitoramento e relatório"],
+    ["Macromedição","E3 GEMED","Medidores de vazão","Vazão e consumo; histórico de alarmes e aferição; filtros por bacia, categoria e modelo","Gestão cadastral dos medidores com autenticação e justificativa"]
+  ],
+  layers:[
+    ["01","Supervisão","Aquisição e apresentação do dado de campo: vazão, pressão, nível, temperatura, vibração, grandezas elétricas e estados."],["02","Controle","Envio de comandos: bombas, válvulas, comportas, setpoints, resets, inversores e programação de horários."],["03","Historiador","Retenção e recuperação da série temporal, consultas por período, tendências e exportação."],["04","Gestão Operacional","Alarmes, relatórios, medidores, perfis de usuário, trilha de auditoria e governança da informação."]
+  ],
+  sensors:[
+    ["💧","Nível","Sensores ultrassônicos","Transmissão em laço 4–20 mA ou via Modbus."],["◉","Pressão","Transmissores industriais","Compensação de temperatura."],["↝","Vazão","Medidores eletromagnéticos/ultrassônicos","Vazão instantânea e valor totalizado."],["♨","Temperatura","PT100 e termopares","Enrolamentos, mancais e rolamentos."],["〰","Vibração","Acelerômetros","Motores e bombas; base para análise de tendência mecânica."],["⚡","Elétrica","Multi-Grandeza","Tensões, correntes, frequência; estado/RPM/erro de inversores."]
+  ],
+  governance:[
+    ["Operação",["Executar manobras em ativos habilitados em modo remoto","Ajustar setpoints e programar horários automáticos"],["Operar equipamento em modo local","Substituir decisão da equipe de campo sobre segurança da intervenção"]],
+    ["Manutenção",["Detectar, caracterizar e reportar anomalias","Acionar gerências competentes e acompanhar remotamente"],["Executar manutenção","Autorizar intervenção sem bloqueios e liberações previstos"]],
+    ["Alocação de água",["Informar estado operacional e vazões efetivamente praticadas"],["Definir política de alocação","Alterar regra de operação de reservatório por iniciativa própria"]],
+    ["Informação",["Registrar ocorrências, emitir relatórios e prestar informação operacional"],["Divulgar externamente dado não consolidado ou fora dos canais institucionais"]]
+  ],
+  limitations:[
+    ["SCSC v0.1","Telas ainda em desenvolvimento, notadamente UTR-05 EB Pecém e tela de alarmes do E3 GEMED."],["Cobertura parcial","Ainda não abrange a totalidade das estações e estruturas sob gestão da COGERH."],["Enlaces heterogêneos","A confiabilidade do dado depende da qualidade de rádio, fibra e GPRS entre as estações."],["Modo remoto obrigatório","O comando remoto depende de habilitação definida em campo; em modo local o CECOP apenas observa."],["Série histórica curta","Ainda não há base suficiente para consolidação quantitativa de indicadores percentuais."]
+  ],
+  timeline:[
+    ["Curto prazo",["Expandir monitoramento para a totalidade das estações","Concluir telas e consolidar versão do supervisório","Implantar painéis gerenciais web/móvel","Notificar alarmes críticos por aplicativo corporativo"]],
+    ["Médio prazo",["Integrar sistema preditivo multimodal em desenvolvimento pela GEMAN","Reconhecer anomalias por visão computacional e séries temporais","Desenvolver gêmeo digital das principais estações"]],
+    ["Longo prazo",["Estender monitoramento a barragens e açudes estratégicos","Implantar controle preditivo para otimização energética/hidráulica","Qualificar operadores em análise de dados e manutenção baseada em condição"]]
+  ]
+};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function renderFeature(el,data){$(el).innerHTML=data.map(([a,b])=>`<article class="feature"><strong>${a}</strong><p>${b}</p></article>`).join('')}
+function initOverview(){
+  const hs=$('#hydroSelect'); hs.innerHTML=Object.keys(DATA.systems).map(s=>`<option>${s}</option>`).join(''); hs.onchange=renderHydro; renderHydro();
+  $('#operationalBenefits').innerHTML=DATA.operationalBenefits.map(([a,b])=>`<div class="benefit"><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#metricsGrid').innerHTML=DATA.metrics.map(([a,b])=>`<div class="metric"><b>${a}</b><span>${b}</span></div>`).join('');
+}
+function renderHydro(){const s=$('#hydroSelect').value,d=DATA.systems[s];$('#hydroSummary').innerHTML=`<div class="mini"><b>${s}</b><span>${d.summary}</span></div><div class="mini"><b>${d.stations.length} estação(ões) de bombeamento</b><span>${d.stations.join(' · ')}</span></div><div class="mini"><b>${d.utrs.length} UTR/telas principais</b><span>Use o módulo Ativos & Capacidades para drill-down.</span></div>`}
+function initInstitutional(){renderFeature('#identityGrid',DATA.identity);renderFeature('#whatGrid',DATA.what);renderFeature('#whyGrid',DATA.why)}
+function initTabs(){document.addEventListener('click',e=>{const b=e.target.closest('.tabBtn');if(!b)return;const wrap=b.closest('.panel');wrap.querySelectorAll('.tabBtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');wrap.querySelectorAll('.tabPane').forEach(p=>p.classList.toggle('active',p.dataset.pane===b.dataset.tab));})}
+function initNav(){ $$('.navBtn').forEach(b=>b.onclick=()=>{$$('.navBtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');$$('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.view));window.scrollTo({top:0,behavior:'smooth'})}) }
+function initMatrix(){const systems=['Todos',...new Set(DATA.matrix.map(r=>r[0]))];$('#systemFilter').innerHTML=systems.map(x=>`<option>${x}</option>`).join('');$('#systemFilter').onchange=()=>{renderUtrs();renderMatrix()};$('#utrFilter').onchange=renderMatrix;$('#clearFilter').onclick=()=>{$('#systemFilter').value='Todos';renderUtrs();renderMatrix()};renderUtrs();renderMatrix()}
+function renderUtrs(){const s=$('#systemFilter').value,rows=s==='Todos'?DATA.matrix:DATA.matrix.filter(r=>r[0]===s);$('#utrFilter').innerHTML=['Todos',...rows.map(r=>r[1])].map(x=>`<option>${x}</option>`).join('')}
+function renderMatrix(){const s=$('#systemFilter').value,u=$('#utrFilter').value;const rows=DATA.matrix.filter(r=>(s==='Todos'||r[0]===s)&&(u==='Todos'||r[1]===u));$('#matrixBody').innerHTML=rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="badge observe">Observa</span><div style="margin-top:7px">${r[3]}</div></td><td>${r[4]==='—'||r[4].startsWith('Não há')?'<span class="badge warn">Sem comando de campo</span>':'<span class="badge operate">Opera</span>'}<div style="margin-top:7px">${r[4]}</div></td></tr>`).join('')}
+function initArchitecture(){ $('#layerFlow').innerHTML=DATA.layers.map(([n,a,b])=>`<article class="layer"><span class="n">CAMADA ${n}</span><h4>${a}</h4><p>${b}</p></article>`).join('');$('#sensorGrid').innerHTML=DATA.sensors.map((s,i)=>`<button class="sensor" data-i="${i}"><div class="sensorIcon">${s[0]}</div><strong>${s[1]}</strong><small>${s[2]}</small></button>`).join('');$$('.sensor').forEach(b=>b.onclick=()=>{ $$('.sensor').forEach(x=>x.classList.remove('active'));b.classList.add('active');const s=DATA.sensors[+b.dataset.i];$('#sensorDetail').innerHTML=`<b>${s[1]} · ${s[2]}</b><span>${s[3]}</span>`})}
+function initGovernance(){ $('#governGrid').innerHTML=DATA.governance.map(([a,yes,no])=>`<div class="rule"><h4>${a}</h4><span class="badge operate">Compete ao CECOP</span><ul>${yes.map(x=>`<li>${x}</li>`).join('')}</ul><div style="height:10px"></div><span class="badge no">Não compete</span><ul>${no.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');$('#limitationsGrid').innerHTML=DATA.limitations.map(([a,b])=>`<div class="limitCard"><h4>${a}</h4><p>${b}</p></div>`).join('');$('#timeline').innerHTML=DATA.timeline.map(([a,items])=>`<article class="timeCard"><span class="badge ${a==='Curto prazo'?'operate':a==='Médio prazo'?'observe':'warn'}">${a}</span><ul style="margin-top:12px">${items.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');$('#strategicBenefits').innerHTML=DATA.strategicBenefits.map(([a,b])=>`<div class="benefit"><b>${a}</b><span>${b}</span></div>`).join('')}
+
+const quickQuestions=["Quantas estações o CECOP monitora?","O CECOP consegue operar válvulas remotamente?","Quais são os ganhos estratégicos da centralização?"];
+function initVoice(){
+  $('#quickQ').innerHTML=quickQuestions.map(q=>`<button>${q}</button>`).join('');$('#voiceBtn').onclick=()=>$('#voiceModal').classList.add('open');$('#closeVoice').onclick=()=>$('#voiceModal').classList.remove('open');$('#voiceModal').onclick=e=>{if(e.target.id==='voiceModal')$('#voiceModal').classList.remove('open')};$('#quickQ').onclick=e=>{if(e.target.tagName==='BUTTON'){ $('#voiceInput').value=e.target.textContent; sendMessage(); }};$('#sendBtn').onclick=sendMessage;$('#voiceInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const rec=new SR();rec.lang='pt-BR';rec.interimResults=false;rec.onstart=()=>$('#voiceStatus').textContent='Ouvindo…';rec.onresult=e=>{$('#voiceInput').value=e.results[0][0].transcript;$('#voiceStatus').textContent='Voz reconhecida. Enviando…';sendMessage()};rec.onerror=e=>$('#voiceStatus').textContent='Falha no reconhecimento: '+e.error;rec.onend=()=>{if($('#voiceStatus').textContent==='Ouvindo…')$('#voiceStatus').textContent='Pronto.'};$('#micBtn').onclick=()=>rec.start()}else{$('#micBtn').disabled=true;$('#voiceStatus').textContent='SpeechRecognition não disponível neste navegador. Use texto ou configure STT no backend.'}
+}
+function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('#chat').appendChild(d);$('#chat').scrollTop=$('#chat').scrollHeight}
+async function sendMessage(){const input=$('#voiceInput'),q=input.value.trim();if(!q)return;addMsg(q,'user');input.value='';$('#voiceStatus').textContent='Consultando Claude…';try{const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});if(!r.ok)throw new Error(await r.text());const j=await r.json();addMsg(j.answer,'bot');$('#voiceStatus').textContent='Resposta recebida.';await speakAnswer(j.answer)}catch(err){const fallback=localAnswer(q);addMsg(fallback,'bot');$('#voiceStatus').textContent='Backend Claude indisponível; resposta local do dossiê utilizada.';speechSynthesisFallback(fallback)}}
+function localAnswer(q){const s=q.toLowerCase();if(s.includes('quantas')&&s.includes('esta'))return 'O CECOP monitora 10 estações de bombeamento. A EB Pecém está em implantação e não integra esse total nesta revisão.';if(s.includes('válvula')||s.includes('valvula'))return 'Sim. O CECOP opera remotamente válvulas habilitadas, incluindo posicionamento percentual, abertura e fechamento. O comando depende de o ativo estar em modo remoto.';if(s.includes('ganho')||s.includes('estratég'))return 'Os ganhos incluem consciência situacional única, suporte à decisão baseada em evidências, resposta institucional mais rápida, contribuição para eficiência energética, base de dados para modelos futuros e fortalecimento da imagem institucional.';return 'Minha base local está restrita ao Dossiê Institucional. Consulte os módulos do dashboard ou ative o backend Claude para perguntas abertas.'}
+async function speakAnswer(text){try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});if(r.ok){const blob=await r.blob();new Audio(URL.createObjectURL(blob)).play();return}}catch(e){}speechSynthesisFallback(text)}
+function speechSynthesisFallback(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=1;window.speechSynthesis.speak(u)}
+
+initNav();initTabs();initOverview();initInstitutional();initMatrix();initArchitecture();initGovernance();initVoice();
+</script>
+</body>
+</html>
